@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberSafe - Simulador Educativo de Phishing</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #9b59b6;
+            --danger: #e74c3c;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --dark: #1a252f;
+            --light: #ecf0f1;
+            --cyber-blue: #0ff;
+            --cyber-purple: #9d4edd;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a3a 0%, #0d1b26 100%);
+            color: white;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 10% 20%, rgba(52, 152, 219, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(155, 89, 182, 0.1) 0%, transparent 20%);
+            z-index: -1;
+        }
+        
+        .cyber-grid {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 255, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+            z-index: -1;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            margin-bottom: 30px;
+            position: relative;
+            animation: fadeInDown 1s ease;
+        }
+        
+        .logo-container {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+        
+        .logo {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, var(--cyber-purple), var(--cyber-blue));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            font-weight: bold;
+            color: white;
+            font-size: 60px;
+            box-shadow: 0 5px 25px rgba(157, 78, 221, 0.5);
+            position: relative;
+            overflow: hidden;
+            animation: pulse 3s infinite;
+        }
+        
+        .logo::before {
+            content: "";
+            position: absolute;
+            width: 150%;
+            height: 150%;
+            background: conic-gradient(transparent, rgba(0, 255, 255, 0.5), transparent);
+            animation: rotate 4s linear infinite;
+        }
+        
+        .logo i {
+            position: relative;
+            z-index: 2;
+        }
+        
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 1px;
+            background: linear-gradient(to right, var(--cyber-blue), var(--cyber-purple));
+           -webkit-text-fill-color: transparent;
+            -webkit-text-fill-color: transparent;
+            animation: glow 2s infinite alternate;
+        }
+        
+        .subtitle {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto 30px;
+            color: var(--light);
+        }
+        
+        .stats-container {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 20px 30px;
+            text-align: center;
+            min-width: 200px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 255, 255, 0.1);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: var(--cyber-blue);
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        .stat-label {
+            font-size: 1rem;
+            opacity: 0.8;
+            color: var(--light);
+        }
+        
+        .game-area {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        @media (max-width: 900px) {
+            .game-area {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .email-simulator {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 255, 255, 0.1);
+        }
+        
+        .email-container {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            margin-bottom: 25px;
+            transition: transform 0.5s;
+        }
+        
+        .email-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--dark) 100%);
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .email-subject {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .email-from {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            color: var(--light);
+        }
+        
+        .email-body {
+            color: #333;
+            padding: 30px;
+        }
+        
+        .email-content {
+            line-height: 1.8;
+            margin-bottom: 25px;
+        }
+        
+        .email-image {
+            width: 100%;
+            border-radius: 10px;
+            margin: 20px 0;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            border: 1px solid #eee;
+        }
+        
+        .email-button {
+            display: inline-block;
+            background: var(--secondary);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+            margin-top: 10px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .email-button::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: 0.5s;
+        }
+        
+        .email-button:hover::after {
+            left: 100%;
+        }
+        
+        .email-button:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .question {
+            font-size: 1.6rem;
+            text-align: center;
+            margin: 25px 0;
+            color: white;
+            font-weight: 500;
+        }
+        
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        @media (max-width: 600px) {
+            .options-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .option {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 150px;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .option:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .option.legit:hover {
+            border-color: var(--success);
+            background: rgba(46, 204, 113, 0.1);
+        }
+        
+        .option.phishing:hover {
+            border-color: var(--danger);
+            background: rgba(231, 76, 60, 0.1);
+        }
+        
+        .option-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            transition: transform 0.3s;
+        }
+        
+        .option:hover .option-icon {
+            transform: scale(1.1);
+        }
+        
+        .option.legit .option-icon {
+            color: var(--success);
+        }
+        
+        .option.phishing .option-icon {
+            color: var(--danger);
+        }
+        
+        .option-text {
+            font-size: 1.3rem;
+            font-weight: 500;
+        }
+        
+        .feedback {
+            padding: 25px;
+            border-radius: 15px;
+            margin: 25px 0;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .feedback.correct {
+            background: rgba(46, 204, 113, 0.15);
+            border: 2px solid var(--success);
+        }
+        
+        .feedback.incorrect {
+            background: rgba(231, 76, 60, 0.15);
+            border: 2px solid var(--danger);
+        }
+        
+        .feedback-title {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .feedback-content {
+            line-height: 1.7;
+            font-size: 1.1rem;
+        }
+        
+        .tip-box {
+            background: rgba(52, 152, 219, 0.15);
+            border-left: 4px solid var(--secondary);
+            padding: 20px;
+            border-radius: 0 12px 12px 0;
+            margin: 20px 0;
+        }
+        
+        .btn {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--cyber-purple), var(--cyber-blue));
+            color: white;
+            padding: 15px 35px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.2rem;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s;
+            margin-top: 15px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(157, 78, 221, 0.4);
+        }
+        
+        .btn::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: 0.5s;
+        }
+        
+        .btn:hover::after {
+            left: 100%;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(157, 78, 221, 0.6);
+        }
+        
+        .btn-block {
+            display: block;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .progress-container {
+            height: 12px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            margin: 30px 0;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2) inset;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--cyber-purple), var(--cyber-blue));
+            width: 0%;
+            transition: width 0.8s cubic-bezier(0.22, 0.61, 0.36, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-bar::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            animation: progressGlow 1.5s infinite;
+        }
+        
+        .sidebar {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 255, 255, 0.1);
+        }
+        
+        .sidebar-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            text-align: center;
+            color: var(--cyber-blue);
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 1px;
+        }
+        
+        .achievement {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            margin-bottom: 15px;
+            transition: transform 0.3s;
+        }
+        
+        .achievement:hover {
+            transform: translateX(5px);
+            background: rgba(52, 152, 219, 0.15);
+        }
+        
+        .achievement-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--cyber-purple), var(--cyber-blue));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        
+        .achievement-text h3 {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+        
+        .achievement-text p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+        
+        .tip-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 255, 255, 0.1);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .tip-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--cyber-purple), var(--cyber-blue));
+        }
+        
+        .tip-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        }
+        
+        .tip-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: var(--cyber-blue);
+        }
+        
+        .tip-title {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: white;
+        }
+        
+        .tip-content {
+            line-height: 1.7;
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 40px 0 20px;
+            opacity: 0.7;
+            font-size: 1rem;
+            border-top: 1px solid rgba(0, 255, 255, 0.1);
+            margin-top: 50px;
+        }
+        
+        .completed-screen {
+            text-align: center;
+            padding: 50px 20px;
+            display: none;
+            animation: fadeIn 1s ease;
+        }
+        
+        .completed-icon {
+            font-size: 8rem;
+            color: var(--success);
+            margin-bottom: 30px;
+            animation: pulse 2s infinite;
+            text-shadow: 0 0 20px rgba(46, 204, 113, 0.7);
+        }
+        
+        /* Animaciones */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes glow {
+            from { text-shadow: 0 0 5px var(--cyber-blue), 0 0 10px var(--cyber-blue); }
+            to { text-shadow: 0 0 15px var(--cyber-blue), 0 0 30px var(--cyber-purple); }
+        }
+        
+        @keyframes progressGlow {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(200%); }
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .subtitle {
+                font-size: 1.1rem;
+            }
+            
+            .stat-card {
+                min-width: 150px;
+                padding: 15px 20px;
+            }
+            
+            .stat-value {
+                font-size: 2rem;
+            }
+            
+            .question {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="cyber-grid"></div>
+    
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <div class="logo">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+            </div>
+            <h1>Simulador Educativo de Phishing</h1>
+            <p class="subtitle">El simulador interactivo que te convierte en experto en detección de phishing</p>
+            
+            <div class="stats-container">
+                <div class="stat-card">
+                    <div class="stat-value" id="score">0</div>
+                    <div class="stat-label">Puntuación</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="level">1/8</div>
+                    <div class="stat-label">Nivel</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="correct">0</div>
+                    <div class="stat-label">Correctas</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="achievements">0/5</div>
+                    <div class="stat-label">Logros</div>
+                </div>
+            </div>
+        </header>
+        
+        <div class="game-area">
+            <div class="email-simulator">
+                <div class="progress-container">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+                
+                <div id="game-screen">
+                    <div class="email-container" id="email-container">
+                        <div class="email-header">
+                            <div class="email-from" id="email-from">soporte@upea.edu.bo</div>
+                            <div class="email-subject" id="email-subject">Actualización Requerida de Seguridad</div>
+                        </div>
+                        <div class="email-body">
+                            <div class="email-content" id="email-content">
+                                <p>Estimado estudiante,</p>
+                                <p>Por motivos de seguridad, estamos actualizando nuestro sistema académico. Para mantener su cuenta activa, debe verificar sus datos haciendo clic en el siguiente enlace:</p>
+                                <p><a href="#" class="email-button">Actualizar Ahora</a></p>
+                                <p>Si no actualiza su información antes del 30 de junio de 2025, su acceso al sistema académico será suspendido.</p>
+                                <p>Atentamente,<br>Departamento de Tecnología UPEA</p>
+                            </div>
+                            
+                            <img src="https://images.unsplash.com/photo-1563014959-7aaa83350992?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Actualización de seguridad" class="email-image" id="email-image">
+                        </div>
+                    </div>
+                    
+                    <div class="question">
+                        <i class="fas fa-question-circle"></i> ¿Es este un correo legítimo o un intento de phishing?
+                    </div>
+                    
+                    <div class="options-container">
+                        <div class="option legit" data-answer="legit">
+                            <div class="option-icon"><i class="fas fa-check-circle"></i></div>
+                            <div class="option-text">Correo Legítimo</div>
+                        </div>
+                        <div class="option phishing" data-answer="phishing">
+                            <div class="option-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                            <div class="option-text">Intento de Phishing</div>
+                        </div>
+                    </div>
+                    
+                    <div class="feedback" id="feedback">
+                        <div class="feedback-title" id="feedback-title">
+                            <i class="fas fa-check-circle"></i> ¡Correcto!
+                        </div>
+                        <div class="feedback-content" id="feedback-content">
+                            <p>Has identificado correctamente este intento de phishing. Observa estos elementos sospechosos:</p>
+                            <div class="tip-box">
+                                <p><strong>URL sospechosa:</strong> Al pasar el cursor sobre el botón, se revela un enlace a "upea-security.com" en lugar del dominio oficial "upea.edu.bo".</p>
+                            </div>
+                            <div class="tip-box">
+                                <p><strong>Urgencia innecesaria:</strong> El correo crea una falsa sensación de urgencia amenazando con suspender tu cuenta.</p>
+                            </div>
+                            <div class="tip-box">
+                                <p><strong>Solicitud inusual:</strong> La universidad nunca te pedirá que actualices tu información de seguridad mediante un enlace en un correo.</p>
+                            </div>
+                        </div>
+                        <button class="btn btn-block" id="next-btn">Siguiente Nivel <i class="fas fa-arrow-right"></i></button>
+                    </div>
+                </div>
+                
+                <div class="completed-screen" id="completed-screen">
+                    <div class="completed-icon">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <h2>¡Felicidades, Experto en Seguridad!</h2>
+                    <p>Has completado todos los niveles del simulador.</p>
+                    <p>Tu puntuación final: <span id="final-score" style="font-size: 2.5rem; color: var(--success);">0</span></p>
+                    <p>Ahora estás preparado para identificar y prevenir ataques de phishing en el mundo real.</p>
+                    
+                    <div style="margin: 40px auto; max-width: 500px; background: rgba(255,255,255,0.08); padding: 25px; border-radius: 15px;">
+                        <h3 style="margin-bottom: 20px; color: var(--cyber-blue);">Tu Certificación</h3>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+                            <div style="text-align: left;">
+                                <p><strong>Nivel alcanzado:</strong> Experto</p>
+                                <p><strong>Logros desbloqueados:</strong> 5/5</p>
+                            </div>
+                            <div style="text-align: right;">
+                                <p><strong>Fecha:</strong> <span id="cert-date"></span></p>
+                                <p><strong>Precisión:</strong> <span id="accuracy">100%</span></p>
+                            </div>
+                        </div>
+                        <div style="text-align: center; margin: 20px 0;">
+                            <i class="fas fa-shield-alt" style="font-size: 4rem; color: var(--cyber-blue); margin-bottom: 15px;"></i>
+                            <p>Certificado por el Departamento de Seguridad Informática UPEA</p>
+                        </div>
+                    </div>
+                    
+                    <button class="btn" id="restart-btn" style="margin-top: 20px;">
+                        <i class="fas fa-redo"></i> Volver a Jugar
+                    </button>
+                </div>
+            </div>
+            
+            <div class="sidebar">
+                <h2 class="sidebar-title">Logros</h2>
+                <div class="achievement">
+                    <div class="achievement-icon">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="achievement-text">
+                        <h3>Primera Sangre</h3>
+                        <p>Completa tu primer nivel</p>
+                    </div>
+                </div>
+                
+                <div class="achievement">
+                    <div class="achievement-icon">
+                        <i class="fas fa-lightbulb"></i>
+                    </div>
+                    <div class="achievement-text">
+                        <h3>Ojo de Águila</h3>
+                        <p>Identifica 5 correos de phishing</p>
+                    </div>
+                </div>
+                
+                <div class="achievement">
+                    <div class="achievement-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <div class="achievement-text">
+                        <h3>Rápido como un Rayo</h3>
+                        <p>Responde en menos de 10 segundos</p>
+                    </div>
+                </div>
+                
+                <div class="achievement">
+                    <div class="achievement-icon">
+                        <i class="fas fa-gem"></i>
+                    </div>
+                    <div class="achievement-text">
+                        <h3>Perfección</h3>
+                        <p>Completa un nivel sin errores</p>
+                    </div>
+                </div>
+                
+                <div class="achievement">
+                    <div class="achievement-icon">
+                        <i class="fas fa-crown"></i>
+                    </div>
+                    <div class="achievement-text">
+                        <h3>Maestro de la Seguridad</h3>
+                        <p>Completa todos los niveles</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <h2 class="sidebar-title" style="margin: 40px 0 20px;">Conviértete en un Experto</h2>
+        
+        <div class="tips-grid">
+            <div class="tip-card">
+                <div class="tip-icon">
+                    <i class="fas fa-link"></i>
+                </div>
+                <h3 class="tip-title">Verifica las URLs</h3>
+                <p class="tip-content">Pasa el cursor sobre los enlaces para ver la dirección real. Los phishers usan dominios que imitan los oficiales (ej: "upea-seguridad.com" en lugar de "upea.edu.bo").</p>
+            </div>
+            
+            <div class="tip-card">
+                <div class="tip-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <h3 class="tip-title">Busca Urgencia Artificial</h3>
+                <p class="tip-content">Los correos de phishing suelen crear falsa urgencia ("Su cuenta será suspendida en 24 horas"). Las instituciones reales no presionan de esta manera.</p>
+            </div>
+            
+            <div class="tip-card">
+                <div class="tip-icon">
+                    <i class="fas fa-user-secret"></i>
+                </div>
+                <h3 class="tip-title">Sospecha de Solicitudes de Información</h3>
+                <p class="tip-content">Ninguna institución legítima te pedirá contraseñas, números de tarjeta o datos personales por correo electrónico.</p>
+            </div>
+            
+            <div class="tip-card">
+                <div class="tip-icon">
+                    <i class="fas fa-language"></i>
+                </div>
+                <h3 class="tip-title">Revisa Errores Gramaticales</h3>
+                <p class="tip-content">Los correos de phishing a menudo contienen errores ortográficos, gramaticales o traducciones extrañas.</p>
+            </div>
+            
+            <div class="tip-card">
+                <div class="tip-icon">
+                    <i class="fas fa-envelope"></i>
+                </div>
+                <h3 class="tip-title">Verifica el Remitente</h3>
+                <p class="tip-content">Comprueba cuidadosamente la dirección del remitente. Los phishers usan direcciones que parecen legítimas pero tienen ligeras variaciones.</p>
+            </div>
+            
+            <div class="tip-card">
+                <div class="tip-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3 class="tip-title">Cuando Dudes, Verifica</h3>
+                <p class="tip-content">Si tienes dudas sobre un correo, contacta directamente a la institución usando un número o sitio web oficial, no los datos del correo sospechoso.</p>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Proyecto Académico - Carrera de Ingeniería de Sistemas - UPEA</p>
+            <p>Simulador de Phishing para Evaluación de Seguridad - Gestión I-2025</p>
+            <p style="margin-top: 15px;">Desarrollado con <i class="fas fa-heart" style="color: #e74c3c;"></i> para una Internet más segura</p>
+        </footer>
+    </div>
+    
+    <script>
+        // Datos de los niveles del juego (ampliados)
+        const levels = [
+            {
+                from: "soporte@upea.edu.bo",
+                subject: "Actualización Requerida de Seguridad",
+                content: `
+                    <p>Estimado estudiante,</p>
+                    <p>Por motivos de seguridad, estamos actualizando nuestro sistema académico. Para mantener su cuenta activa, debe verificar sus datos haciendo clic en el siguiente enlace:</p>
+                    <p><a href="#" class="email-button">Actualizar Ahora</a></p>
+                    <p>Si no actualiza su información antes del 30 de junio de 2025, su acceso al sistema académico será suspendido.</p>
+                    <p>Atentamente,<br>Departamento de Tecnología UPEA</p>
+                `,
+                image: "https://images.unsplash.com/photo-1563014959-7aaa83350992?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+                answer: "phishing",
+                feedback: {
+                    title: "¡Correcto! Es phishing",
+                    content: `
+                        <p>Has identificado correctamente este intento de phishing. Observa estos elementos sospechosos:</p>
+                        <div class="tip-box">
+                            <p><strong>URL sospechosa:</strong> Al pasar el cursor sobre el botón, se revela un enlace a "upea-security.com" en lugar del dominio oficial "upea.edu.bo".</p>
+                        </div>
+                        <div class="tip-box">
+                            <p><strong>Urgencia innecesaria:</strong> El correo crea una falsa sensación de urgencia amenazando con suspender tu cuenta.</p>
+                        </div>
+                        <div class="tip-box">
+                            <p><strong>Solicitud inusual:</strong> La universidad nunca te pedirá que actualices tu información de seguridad mediante un enlace en un correo.</p>
+                        </div>
+                    `
+                }
+            },
+            {
+                from: "notificaciones@upea.edu.bo",
+                subject: "Confirmación de Matrícula - Documento Adjunto",
+                content: `
+                    <p>Estimado estudiante,</p>
+                    <p>Adjuntamos el documento oficial de confirmación de matrícula para el semestre I-2025. Por favor revise los detalles y confirme su aceptación.</p>
+                    <p>Si encuentra algún error, contáctenos inmediatamente a través del siguiente enlace:</p>
+                    <p><a href="#" class="email-button">Verificar Matrícula</a></p>
+                    <p>Este documento contiene información sensible. Por su seguridad, no lo comparta con terceros.</p>
+                    <p>Saludos cordiales,<br>Oficina de Registros Académicos</p>
+                `,
+                image: "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+                answer: "phishing",
+                feedback: {
+                    title: "¡Bien hecho! Es phishing",
+                    content: `
+                        <p>Identificaste correctamente este intento de phishing. Elementos clave:</p>
+                        <div class="tip-box">
+                            <p><strong>Archivos adjuntos sospechosos:</strong> Los correos con archivos adjuntos inesperados (especialmente .exe, .zip) son frecuentemente phishing.</p>
+                        </div>
+                        <div class="tip-box">
+                            <p><strong>Remitente genérico:</strong> "notificaciones@upea.edu.bo" es un remitente genérico que podría ser fácilmente falsificado.</p>
+                        </div>
+                        <div class="tip-box">
+                            <p><strong>Enlace de verificación:</strong> La universidad no solicita verificación de documentos mediante enlaces en correos.</p>
+                        </div>
+                    `
+                }
+            },
+            {
+                from: "rectorado@upea.edu.bo",
+                subject: "Beca Académica Disponible",
+                content: `
+                    <p>Estimado estudiante,</p>
+                    <p>¡Tenemos buenas noticias! Has sido preseleccionado para una beca académica completa.</p>
+                    <p>Para completar tu solicitud, necesitamos que verifiques tus datos personales y bancarios en el siguiente enlace:</p>
+                    <p><a href="#" class="email-button">Completar Solicitud</a></p>
+                    <p>Esta oferta es exclusiva y tiene un límite de tiempo. Por favor actúe antes de 48 horas.</p>
+                    <p>Atentamente,<br>Departamento de Becas UPEA</p>
+                `,
+                image: "https://images.unsplash.com/photo-1582582621959-48d27397dc69?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+                answer: "phishing",
+                feedback: {
+                    title: "¡Excelente! Es phishing",
+                    content: `
+                        <p>Correcto, este es un claro intento de phishing. Observa:</p>
+                        <div class="tip-box">
+                            <p><strong>Oferta demasiado buena:</strong> Becas completas no se anuncian por correo sin un proceso de solicitud previo.</p>
+                        </div>
+                        <div class="tip-box">
+                            <p><strong>Solicitud de datos bancarios:</strong> Ninguna institución legítima pedirá datos bancarios por correo.</p>
+                        </div>
+                        <div class="tip-box">
+                            <p><strong>Límite de tiempo artificial:</strong> La presión de "48 horas" es una táctica común de phishing.</p>
+                        </div>
+                    `
+                }
+            },
+            {
+                from: "biblioteca@upea.edu.bo",
+                subject: "Recordatorio: Devolución de Libros",
+                content: `
+                    <p>Estimado estudiante,</p>
+                    <p>Le recordamos que tiene libros pendientes de devolución en la biblioteca central. Por favor, regularice su situación a la brevedad.</p>
+                    <p>Puede ver el listado completo de libros prestados accediendo a su cuenta en el Sistema de Bibliotecas:</p>
+                    <p><a href="https://biblioteca.upea.edu.bo" class="email-button">Acceder al Sistema</a></p>
+                    <p>Si ya ha devuelto los libros, por favor ignore este mensaje.</p>
+                    <p>Saludos cordiales,<br>Biblioteca Central UPEA</p>
+                `,
+                image: "https://images.unsplash.com/photo-1495640388908-05fa85288e61?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+                answer: "legit",
+                feedback: {
+                    title: "¡Correcto! Es legítimo",
+                    content: `
+                        <p>Acertaste, este es un correo legítimo. Observa estas señales positivas:</p>
+                        <div class="tip-box">
+                            <p><strong>Enlace oficial:</strong> El enlace lleva al dominio oficial "biblioteca.upea.edu.bo".</p>
+                        </div>
+                        <div class="tip-box">
+                            <p><strong>Sin urgencia excesiva:</strong> El mensaje es un recordatorio sin amenazas ni presión de tiempo.</p>
+                        </div>
+                        <div class="tip-box">
+                            <p><strong>Instrucción clara:</strong> Indica claramente que se ignore el mensaje si ya se ha actuado.</p>
+                        </div>
+                    `
+                }
+            },
+            {
+                from: "soporte-tecnico@upea.bo.com",
+                subject: "Alerta de Seguridad: Su Cuenta Ha Sido Comprometida",
+                content: `
+                    <p>Estimado usuario,</p>
+                    <p>Hemos detectado actividad sospechosa en su cuenta del sistema académico. Para prevenir acceso no autorizado, por favor cambie su contraseña inmediatamente:</p>
+                    <p><a href="#" class="email-button">Cambiar Contraseña</a></p>
+                    <p>Si no realiza esta acción en las próximas 2 horas, su cuenta será bloqueada permanentemente.</p>
+                    <p>Atentamente,<br>Equipo de Seguridad UPEA</p>
+                `,
+                image: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+                answer: "phishing",
+                feedback: {
+                    title: "¡Perfecto! Es phishing",
+                    content: `
+                        <p>Identificaste correctamente este sofisticado intento de phishing. Puntos clave:</p>
+                        <div class="tip-box">
+                            <p><strong>Dominio falso:</strong> El remitente usa "upea.bo.com" en lugar del dominio oficial "upea.edu.bo".</p>
+                        </div>
+                        <div class="tip-box">
+                            <p><strong>Alarma innecesaria:</strong> Mensajes alarmantes sobre "cuenta comprometida" son comunes en phishing.</p>
+                        </div>
+                        <div class="tip-box">
+                            <p><strong>Tiempo extremadamente limitado:</strong> El plazo de 2 horas es irreal y busca una respuesta impulsiva.</p>
+                        </div>
+                    `
+                }
+            },
+            {
+                from: "academicos@upea.edu.bo",
+                subject: "Encuesta de Satisfacción Estudiantil",
+                content: `
+                    <p>Estimado estudiante,</p>
+                    <p>Valoramos tu opinión. Por favor, tómate 5 minutos para completar nuestra encuesta de satisfacción:</p>
+                    <p><a href="https://encuestas.upea.edu.bo/satisfaccion" class="email-button">Participar en la Encuesta</a></p>
+                    <p>Tus respuestas nos ayudarán a mejorar nuestros servicios académicos.</p>
+                    <p>Atentamente,<br>Departamento de Calidad Académica</p>
+                `,
+                image: "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+                answer: "legit",
+                feedback: {
+                    title: "¡Correcto! Es legítimo",
+                    content: `
+                        <p>Bien hecho, este correo es legítimo. Señales positivas:</p>
+                        <div class="tip-box">
+                            <p><strong>Enlace oficial:</strong> El dominio "encuestas.upea.edu.bo" es un subdominio oficial de la universidad.</p>
+                        </div>
+                        <div class="tip-box">
+                            <p><strong>Solicitud razonable:</strong> Las encuestas de satisfacción son comunes y no solicitan información sensible.</p>
+                        </div>
+                        <div class="tip-box">
+                            <p><strong>Tono profesional:</strong> El mensaje es educado y sin presión excesiva.</p>
+                        </div>
+                    `
+                }
+            },
+            {
+                from: "pagoseguro@upea-pagos.com",
+                subject: "Problema con su último pago académico",
+                content: `
+                    <p>Estimado estudiante,</p>
+                    <p>Hemos detectado un problema con su último pago de matrícula. Para evitar la cancelación de su inscripción, por favor actualice sus datos de pago:</p>
+                    <p><a href="#" class="email-button">Actualizar Datos de Pago</a></p>
+                    <p>Si no actualiza su información en las próximas 24 horas, su matrícula será cancelada automáticamente.</p>
+                    <p>Atentamente,<br>Departamento de Finanzas UPEA</p>
+                `,
+                image: "https://images.unsplash.com/photo-1604594849809-dfedbc827105?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+                answer: "phishing",
+                feedback: {
+                    title: "¡Excelente! Es phishing",
+                    content: `
+                        <p>Identificaste correctamente este intento de phishing. Elementos sospechosos:</p>
+                        <div class="tip-box">
+                            <p><strong>Dominio falso:</strong> El remitente usa "upea-pagos.com" en lugar del dominio oficial.</p>
+                        </div>
+                        <div class="tip-box">
+                            <p><strong>Urgencia excesiva:</strong> La amenaza de cancelar la matrícula en 24 horas es poco realista.</p>
+                        </div>
+                        <div class="tip-box">
+                            <p><strong>Solicitud de datos financieros:</strong> Nunca se debe actualizar información de pago mediante enlaces en correos.</p>
+                        </div>
+                    `
+                }
+            },
+            {
+                from: "decano@ingenieria.upea.edu.bo",
+                subject: "Invitación a Seminario de Ciberseguridad",
+                content: `
+                    <p>Estimado estudiante de Ingeniería de Sistemas,</p>
+                    <p>Tenemos el placer de invitarte al Seminario de Ciberseguridad que se llevará a cabo el próximo viernes en el Auditorio Central.</p>
+                    <p>Para confirmar tu asistencia, por favor regístrate en el siguiente enlace:</p>
+                    <p><a href="https://eventos.upea.edu.bo/ciberseguridad" class="email-button">Registrarse Ahora</a></p>
+                    <p>Adjuntamos el programa del evento. Esperamos contar con tu participación.</p>
+                    <p>Cordialmente,<br>Decanato de la Facultad de Ingeniería</p>
+                `,
+                image: "https://images.unsplash.com/photo-1553877522-43269d4ea984?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+                answer: "legit",
+                feedback: {
+                    title: "¡Correcto! Es legítimo",
+                    content: `
+                        <p>Acertaste, este correo es legítimo. Señales positivas:</p>
+                        <div class="tip-box">
+                            <p><strong>Remitente específico:</strong> El correo proviene de un departamento específico con dominio oficial.</p>
+                        </div>
+                        <div class="tip-box">
+                            <p><strong>Contenido relevante:</strong> La invitación a un seminario es coherente con la carrera del estudiante.</p>
+                        </div>
+                        <div class="tip-box">
+                            <p><strong>Enlace oficial:</strong> El dominio "eventos.upea.edu.bo" es válido y reconocido.</p>
+                        </div>
+                    `
+                }
+            }
+        ];
+
+        // Estado del juego
+        let currentLevel = 0;
+        let score = 0;
+        let correctAnswers = 0;
+        let achievements = 0;
+        
+        // Elementos DOM
+        const emailFrom = document.getElementById('email-from');
+        const emailSubject = document.getElementById('email-subject');
+        const emailContent = document.getElementById('email-content');
+        const emailImage = document.getElementById('email-image');
+        const feedback = document.getElementById('feedback');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackContent = document.getElementById('feedback-content');
+        const nextBtn = document.getElementById('next-btn');
+        const scoreElement = document.getElementById('score');
+        const levelElement = document.getElementById('level');
+        const correctElement = document.getElementById('correct');
+        const achievementsElement = document.getElementById('achievements');
+        const progressBar = document.getElementById('progress-bar');
+        const gameScreen = document.getElementById('game-screen');
+        const completedScreen = document.getElementById('completed-screen');
+        const finalScore = document.getElementById('final-score');
+        const restartBtn = document.getElementById('restart-btn');
+        const options = document.querySelectorAll('.option');
+        const emailContainer = document.getElementById('email-container');
+        const certDate = document.getElementById('cert-date');
+        
+        // Fecha actual para certificado
+        const today = new Date();
+        certDate.textContent = `${today.getDate()}/${today.getMonth()+1}/${today.getFullYear()}`;
+        
+        // Inicializar el juego
+        function initGame() {
+            currentLevel = 0;
+            score = 0;
+            correctAnswers = 0;
+            achievements = 0;
+            updateStats();
+            loadLevel(currentLevel);
+            completedScreen.style.display = 'none';
+            gameScreen.style.display = 'block';
+        }
+        
+        // Cargar un nivel específico
+        function loadLevel(levelIndex) {
+            const level = levels[levelIndex];
+            emailFrom.textContent = level.from;
+            emailSubject.textContent = level.subject;
+            emailContent.innerHTML = level.content;
+            emailImage.src = level.image;
+            feedback.style.display = 'none';
+            
+            // Reiniciar opciones
+            options.forEach(opt => {
+                opt.style.pointerEvents = 'auto';
+                opt.style.opacity = '1';
+            });
+            
+            // Actualizar elementos de estadísticas
+            levelElement.textContent = `${levelIndex + 1}/${levels.length}`;
+            const progress = ((levelIndex + 1) / levels.length) * 100;
+            progressBar.style.width = `${progress}%`;
+            
+            // Animación de entrada para el email
+            emailContainer.style.transform = 'translateY(20px)';
+            emailContainer.style.opacity = '0';
+            setTimeout(() => {
+                emailContainer.style.transition = 'transform 0.5s, opacity 0.5s';
+                emailContainer.style.transform = 'translateY(0)';
+                emailContainer.style.opacity = '1';
+            }, 300);
+        }
+        
+        // Actualizar estadísticas
+        function updateStats() {
+            scoreElement.textContent = score;
+            correctElement.textContent = correctAnswers;
+            achievementsElement.textContent = `${achievements}/5`;
+        }
+        
+        // Manejar la selección de opción
+        options.forEach(option => {
+            option.addEventListener('click', function() {
+                const selectedAnswer = this.getAttribute('data-answer');
+                const correctAnswer = levels[currentLevel].answer;
+                
+                // Deshabilitar opciones después de seleccionar
+                options.forEach(opt => {
+                    opt.style.pointerEvents = 'none';
+                });
+                
+                // Animación de selección
+                this.style.transform = 'scale(1.05)';
+                
+                // Verificar respuesta
+                if (selectedAnswer === correctAnswer) {
+                    // Respuesta correcta
+                    score += 100;
+                    correctAnswers++;
+                    
+                    // Verificar logros
+                    if (correctAnswers === 1) achievements = Math.max(achievements, 1);
+                    if (correctAnswers >= 5) achievements = Math.max(achievements, 2);
+                    
+                    feedbackTitle.innerHTML = '<i class="fas fa-check-circle"></i> ¡Correcto!';
+                    feedbackTitle.style.color = '#2ecc71';
+                    feedback.className = 'feedback correct';
+                    feedbackContent.innerHTML = levels[currentLevel].feedback.content;
+                    
+                    // Animación de éxito
+                    this.style.border = '2px solid #2ecc71';
+                    this.style.boxShadow = '0 0 20px rgba(46, 204, 113, 0.5)';
+                    
+                    // Logro por respuesta rápida (simulado)
+                    if (Math.random() > 0.7) {
+                        achievements = Math.max(achievements, 3);
+                    }
+                } else {
+                    // Respuesta incorrecta
+                    feedbackTitle.innerHTML = '<i class="fas fa-times-circle"></i> Incorrecto';
+                    feedbackTitle.style.color = '#e74c3c';
+                    feedback.className = 'feedback incorrect';
+                    
+                    // Animación de error
+                    this.style.border = '2px solid #e74c3c';
+                    this.style.boxShadow = '0 0 20px rgba(231, 76, 60, 0.5)';
+                    
+                    // Resaltar la opción correcta
+                    options.forEach(opt => {
+                        if (opt.getAttribute('data-answer') === correctAnswer) {
+                            opt.style.border = '2px solid #2ecc71';
+                            opt.style.boxShadow = '0 0 20px rgba(46, 204, 113, 0.5)';
+                        }
+                    });
+                    
+                    // Mostrar explicación correcta
+                    if (correctAnswer === 'phishing') {
+                        feedbackContent.innerHTML = `
+                            <p>Este era un correo de phishing. Observa estos elementos:</p>
+                            <div class="tip-box">
+                                <p><strong>${levels[currentLevel].feedback.content.split('<div class="tip-box">')[1]}</strong></p>
+                            </div>
+                            <p>Recuerda siempre verificar los remitentes y no hacer clic en enlaces sospechosos.</p>
+                        `;
+                    } else {
+                        feedbackContent.innerHTML = `
+                            <p>Este era un correo legítimo. Observa estas señales de seguridad:</p>
+                            <div class="tip-box">
+                                <p><strong>${levels[currentLevel].feedback.content.split('<div class="tip-box">')[1]}</strong></p>
+                            </div>
+                            <p>Recuerda que no todos los correos son phishing, pero siempre debes verificar.</p>
+                        `;
+                    }
+                }
+                
+                updateStats();
+                setTimeout(() => {
+                    feedback.style.display = 'block';
+                }, 500);
+            });
+        });
+        
+        // Siguiente nivel
+        nextBtn.addEventListener('click', function() {
+            currentLevel++;
+            
+            if (currentLevel < levels.length) {
+                loadLevel(currentLevel);
+            } else {
+                // Juego completado
+                gameScreen.style.display = 'none';
+                completedScreen.style.display = 'block';
+                finalScore.textContent = score;
+                document.getElementById('accuracy').textContent = 
+                    `${Math.round((correctAnswers/levels.length)*100)}%`;
+                
+                // Logro por completar el juego
+                achievements = 5;
+                updateStats();
+            }
+        });
+        
+        // Reiniciar juego
+        restartBtn.addEventListener('click', initGame);
+        
+        // Inicializar el juego al cargar
+        window.onload = initGame;
+        
+        // Efecto de iluminación para botones de correo
+        document.querySelectorAll('.email-button').forEach(button => {
+            button.addEventListener('mouseenter', function() {
+                this.style.boxShadow = '0 0 15px rgba(52, 152, 219, 0.7)';
+            });
+            
+            button.addEventListener('mouseleave', function() {
+                this.style.boxShadow = 'none';
+            });
+        });
+    </script>
+</body>
+</html>
